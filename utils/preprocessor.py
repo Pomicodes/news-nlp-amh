@@ -1,5 +1,9 @@
 import re
 
+def split_dataset(dataset: list[dict], size) -> tuple:
+    # split pattern 70,20,10
+    train_size,validate_size,test_size = int(size * 0.7 ), int(size * 0.2), int(size * 0.1)
+    return dataset[:train_size + 1], dataset[train_size + 1: validate_size + 1], dataset[validate_size + 1:]
 
 def clean_text(text: str) -> str:
     text = re.sub(r"[።፣፤፥፦፧፨]", " ", text)
