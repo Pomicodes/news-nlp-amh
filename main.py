@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from keyphrases.tfidf import run_ngram_experiments
 from utils.loader import audit_split, load_all_splits
 from utils.preprocessor import clean_dataset
 from utils.stats import check_cross_split_overlap, compute_split_stats
@@ -68,6 +69,41 @@ def export_annotation_sample(n: int = 30, out_path: Path | None = None) -> Path:
     print(f"Exported {len(selected)} stratified test articles to {target}")
     return target
 
+def run_tfidf():
+    """ TF-IDF vocabulary, matrix, and n-gram experiments on XL-Sum."""
+    splits = load_all_splits()
+    train_docs = clean_dataset(splits["train"])
+    val_docs = clean_dataset(splits["val"])
+    train_texts = [d["text"] for d in train_docs]
+    val_texts = [d["text"] for d in val_docs]
+
+    report = run_ngram_experiments(train_texts=train_texts, val_texts=val_texts)
+
+    print("\n=== TF-IDF N-Gram Experiments (fit on train, transform val) ===")
+    for label, entry in report.items():
+        vocab = entry["vocab"]
+        train_m = entry["train_matrix"]
+        val_m = entry.get("val_matrix", {})
+        print(f"\n[{label}]")
+        print(f"  Vocab size        : {vocab['vocab_size']:,} ({vocab['ngram_counts']})")
+        print(
+            f"  Train matrix      : shape={train_m['shape']}, nnz={train_m['non_zero_entries']:,}, "
+            f"sparsity={train_m['sparsity_pct']}%, avg_nnz/doc={train_m['avg_nonzero_terms_per_doc']}, "
+            f"mem={train_m['sparse_memory_mb']} MB (dense~{train_m['equivalent_dense_memory_gb']} GB)"
+        )
+        if val_m:
+            print(
+                f"  Val matrix        : shape={val_m['shape']}, nnz={val_m['non_zero_entries']:,}, "
+                f"avg_nnz/doc={val_m['avg_nonzero_terms_per_doc']}"
+            )
+        common = ", ".join(f"{x['term']}({x['idf']})" for x in vocab["lowest_idf_most_common"][:6])
+        rare = ", ".join(f"{x['term']}({x['idf']})" for x in vocab["highest_idf_rarest"][:4])
+        top_doc = ", ".join(f"{x['term']}({x['score']})" for x in entry["sample_doc_top_terms"][:6])
+        print(f"  Lowest IDF (freq) : {common}")
+        print(f"  Highest IDF (rare): {rare}")
+        print(f"  Sample val doc    : {top_doc}")
+
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(
@@ -75,7 +111,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--stage",
-        choices=["stats", "sample-annotations"],
+        choices=["stats", "sample-annotations", "tfidf-inspect"],
         default="stats",
         help="Pipeline stage to execute.",
     )
@@ -91,6 +127,8 @@ def main() -> None:
         run_stats()
     elif args.stage == "sample-annotations":
         export_annotation_sample(n=args.num_samples)
+    elif args.stage == "tfidf-inspect":
+        run_tfidf()
 
 
 if __name__ == "__main__":

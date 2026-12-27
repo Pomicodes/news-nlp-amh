@@ -139,7 +139,7 @@ AMHARIC_STOPWORDS: frozenset[str] = frozenset(
         "መቼ",
         "እንዴት",
         "ለምን",
-        "ምን ያህል",
+        "ያህል",
         # Very frequent generic news words
         "በጣም",
         "በሚል",
