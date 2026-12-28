@@ -9,9 +9,9 @@ import re
 
 # Ethiopic punctuation (includes wordspace U+1361, full stop U+1362, comma U+1363, etc.)
 ETHIOPIC_PUNCT_RE = re.compile(r"[፡።፣፤፥፦፧፨]")
-# ASCII punctuation + Unicode quotes/guillemets/ellipsis/dashes found in BBC Amharic
+# ASCII punctuation + Unicode quotes/guillemets/bullets/ellipsis/dashes found in BBC Amharic
 GENERAL_PUNCT_RE = re.compile(
-    r"""[!"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~“”‘’«»…–—]"""
+    r"""[!"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~“”‘’«»‹›•…–—]"""
 )
 WHITESPACE_RE = re.compile(r"\s+")
 SENTENCE_SPLIT_RE = re.compile(r"[።!?]+")
